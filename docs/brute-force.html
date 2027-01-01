@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무차별 대입</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="index.html">공부 노트 목록</a><h1>무차별 대입</h1><p>비밀번호를 하나씩 다 넣어 보는, 가장 원초적인 공격.</p></header>
+<main>
+<section class="demo"><h2>지켜보는 시간을 바꿔 보기</h2>
+<label for="win">한 상대가 <b id="w"></b>초 안에 로그인을 10번 이상 시도하면 경고</label>
+<input id="win" type="range" min="5" max="120" value="10">
+<div id="rows"></div>
+<p>실제 실습에서 잰 공격 속도를 본뜬 값이다.</p></section>
+<h2>다 해보면 언젠가 뚫린다</h2>
+<p>무차별 대입(브루트 포스)은 가능한 비밀번호를 하나씩 넣어 맞을 때까지 반복하는 공격이다. 머리를 쓰지 않는 대신, 방어가 없으면 이것만으로 뚫린다. 그래서 여러 공격의 출발선이 된다.</p>
+<div class="scroll"><table><tr><th>변형</th><td>방식</td></tr>
+<tr><th>사전 공격</th><td>흔한 비밀번호 목록을 순서대로 시도</td></tr>
+<tr><th>크리덴셜 스터핑</th><td>다른 곳에서 유출된 아이디·비번 짝을 그대로 시도</td></tr>
+<tr><th>패스워드 스프레이</th><td>흔한 비번 하나를 여러 계정에 넓게 시도해 잠금을 피함</td></tr></table></div>
+<h2>창과 방패는 끝이 없다</h2>
+<p>빠른 공격은 쉽게 걸린다. 그래서 공격자는 천천히 두드려 탐지를 피하고, 방어자는 더 오래 지켜봐 다시 잡는다. 하지만 공격자가 더 느려지면(low and slow) 아무리 넓힌 기준도 빠져나간다. 고정된 기준은 늘 그 아래로 피할 수 있다.</p>
+<h2>그래서 탐지보다 예방</h2>
+<p>일어난 일을 보는 탐지에는 한계가 있어, 실제로는 애초에 못 하게 막는다. 계정 잠금, 속도 제한, 캡차, 2단계 인증이 그것이다.</p>
+<h2>레이트 리미팅과 같은 뿌리</h2>
+<p>이 탐지기는 "정해진 시간 창 안의 요청 수를 센다"는 점에서 백엔드의 레이트 리미팅과 같은 계산을 한다. 창 밖으로 나간 옛 기록을 버리며 개수를 세는 방식이 슬라이딩 윈도우 알고리즘 그 자체다. 차이는 기준을 넘었을 때의 행동뿐이다.</p>
+<div class="scroll"><table><tr><th></th><th>세는 방법</th><th>넘으면</th></tr>
+<tr><td>탐지기(IDS)</td><td>슬라이딩 윈도우</td><td>경고만</td></tr>
+<tr><td>레이트 리미터</td><td>같음</td><td>거절(429)</td></tr></table></div>
+<p>토큰 버킷으로 초당 R개를 허용하면, 공격자는 딱 R에 맞춰 영원히 기어갈 수 있다. low and slow의 정체가 이것이다. 또 per-IP 제한은 공격자가 IP를 수천 개 쓰면 무력화되므로, 계정당·전역 제한을 함께 봐야 한다. 방어와 공격이 같은 뿌리에서 갈라진다.</p>
+<h2>익힌 경험</h2>
+<p>격리된 실습장의 내 계정을 흔한 비밀번호 목록으로 공격하니 0.13초 만에 뚫렸다. 탐지기를 만들어 잡은 뒤, 시도 사이를 2초씩 벌린 느린 공격으로 10초 기준을 빠져나갔다. 지켜보는 시간을 30초로 늘리니 다시 잡혔지만, 그만큼 정상 사용자를 공격으로 오해할 위험도 커졌다.</p>
+<section class="mine"><h2>내 생각</h2><p>무차별 대입은 공격의 가장 원초적인 출발점이다. 방어측은 이를 막을 방법을 계속 고민하고, 공격측은 교활하게 넘을 다른 방법을 고민한다. 이 창과 방패의 반복이 보안의 본질이라고 느꼈다.</p></section>
+</main>
+<script>{
+const A=[['빠른 공격',13,1],['느린 공격(2초 간격)',13,24],['low and slow(2분 간격)',13,1440]];
+const win=document.getElementById('win');
+const draw=()=>{const w=+win.value;document.getElementById('w').textContent=w;
+document.getElementById('rows').innerHTML=A.map(([name,tries,span])=>{
+const perWin=span===0?tries:Math.min(tries,Math.floor(tries*w/span)+1);
+const caught=perWin>=10;
+return `<div class="row ${caught?'':'bad'}"><span>${name}</span><div><div class="bar" style="width:${Math.min(100,span/1440*100+4)}%"></div></div><span>${caught?'잡힘':'빠져나감'}</span></div>`}).join('')};
+win.oninput=draw;draw();
+}</script>
+</body>
+</html>
