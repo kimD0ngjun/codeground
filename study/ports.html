@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포트와 스캔</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="index.html">공부 노트 목록</a><h1>포트와 스캔</h1><p>컴퓨터는 대답하는 방식만으로도 안을 드러낸다.</p></header>
+<main>
+<section class="demo"><h2>문을 두드려 보기</h2>
+<div id="doors"><button type="button">열린 문</button><button type="button">닫힌 문</button><button type="button">대답 없는 문</button></div>
+<p class="big" id="reply" aria-live="polite"></p><p id="why"></p></section>
+<h2>포트는 프로그램을 찾아가는 번호다</h2>
+<p>IP 주소가 건물이라면 포트는 그 안의 문 번호다. 서버 프로그램은 자기 문 앞에서 손님을 기다리고, 이 상태를 Listen이라고 한다. 기다리는 프로그램이 없으면 닫힌 문이다.</p>
+<h2>스캔은 답의 차이를 읽는다</h2>
+<p>TCP로 연결할 때는 먼저 SYN을 보낸다. 상대의 답이 열린 문과 닫힌 문에서 다르기 때문에, 안에 들어가지 않고도 어떤 문이 열렸는지 알 수 있다.</p>
+<h2>그래서 여는 문을 줄인다</h2>
+<p>열린 문마다 그 뒤에 프로그램이 있고, 프로그램에는 버그가 있을 수 있다. 공격받을 수 있는 면적을 공격 표면이라 하며, 안 쓰는 문을 닫는 것이 가장 확실하게 줄이는 방법이다.</p>
+<h2>익힌 경험</h2>
+<p>외부와 끊긴 실습 환경에 일부러 취약하게 만든 웹 서비스를 두고, 공격자 쪽에서 스캔했다. 공격자의 화면과 방어자의 패킷 기록을 함께 보니, 스캔 한 번이 수많은 SYN으로 남는다는 것을 확인할 수 있었다.</p>
+<section class="mine"><h2>내 생각</h2><p>네트워크는 추상적이고 희끄무레한 개념으로만 느껴졌다. 그런데 스캔을 해 보니 문을 두드리고 답을 받으며, 실체가 있는 것처럼 다룰 수 있다는 점이 신기했다.</p></section>
+</main>
+<script>{
+const R=[['SYN-ACK: "어서 오세요"','프로그램이 기다리고 있다. 스캐너는 open으로 표시한다.'],['RST: "여긴 아무도 없어요"','연결을 거절한다. 문은 닫혔지만 컴퓨터가 켜져 있다는 사실은 드러난다.'],['무응답','방화벽이 조용히 버렸을 수 있다. 스캐너는 기다려야 해서 느려지고, filtered로 표시한다.']];
+const B=[...document.querySelectorAll('#doors button')];
+const pick=i=>{B.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));reply.textContent=R[i][0];why.textContent=R[i][1]};
+const reply=document.getElementById('reply'),why=document.getElementById('why');
+B.forEach((b,i)=>b.onclick=()=>pick(i));pick(0);
+}</script>
+</body>
+</html>

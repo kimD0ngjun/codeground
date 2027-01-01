@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>접근 경로와 7계층</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="index.html">공부 노트 목록</a><h1>접근 경로와 7계층</h1><p>접근이란 남이 보낸 바이트를 내 프로그램이 읽는 것이다.</p></header>
+<main>
+<h2>바이트 하나가 지나는 층</h2>
+<div class="scroll"><table><tr><th>계층</th><th>답하는 질문</th><th>보안에서 만나는 것</th></tr>
+<tr><td>7 응용</td><td>무슨 내용인가</td><td>로그인 공격, 웹 취약점</td></tr>
+<tr><td>6 표현, 5 세션</td><td>어떤 형식과 대화인가</td><td>현실에서는 보통 7에 합쳐 본다</td></tr>
+<tr><td>4 전송</td><td>어느 프로그램인가</td><td>포트, SYN, RST, 포트 스캔</td></tr>
+<tr><td>3 네트워크</td><td>어느 컴퓨터인가</td><td>IP 주소, 경로 찾기</td></tr>
+<tr><td>2 데이터링크</td><td>바로 옆 어느 기기인가</td><td>MAC 주소, 가짜 와이파이</td></tr>
+<tr><td>1 물리</td><td>어떤 신호인가</td><td>전파, 케이블</td></tr></table></div>
+<p>7계층은 설명을 위한 모델이라 현실과 딱 맞지는 않는다. ARP는 2와 3 사이에, TLS는 4와 7 사이에 걸쳐 있다.</p>
+<section class="demo"><h2>아래층이 속으면 위층은 모른다</h2><p>ARP는 "이 IP를 가진 기기가 누구야?"라고 묻고, 돌아온 답을 검증하지 않는다. 공격자가 공유기인 척 답하면 통신이 그쪽을 거쳐 간다. 브라우저는 길이 바뀐 것을 모르므로, TLS 인증서로 상대가 진짜인지 따로 확인한다. 인증서 경고를 무시하면 안 되는 이유다.</p></section>
+<h2>공격자가 들어오는 길은 여러 갈래다</h2>
+<ul><li><b>밖에서 직접:</b> 가정용 공유기 뒤의 기기에는 보통 바로 닿지 못한다.</li><li><b>같은 와이파이에서:</b> 공유기 안쪽이라 기기에 직접 말을 걸 수 있다.</li><li><b>내가 불러들여서:</b> 웹사이트, 첨부파일, 설치한 앱. 내가 시작한 연결의 답이라 방화벽도 지나간다.</li><li><b>네트워크 밖에서:</b> USB, 블루투스, 훔친 계정.</li></ul>
+<h2>IP는 목적지, MAC은 이번 구간의 상대다</h2>
+<p>택배로 치면 IP는 최종 주소라 보통 끝까지 유지되고, MAC은 이번에 건네받을 사람이라 공유기를 거칠 때마다 바뀐다.</p>
+<h2>헷갈렸던 것: MAC은 세 가지다</h2>
+<div class="scroll"><table><tr><th>Media Access Control</th><td>네트워크 기기의 주소</td></tr><tr><th>Mandatory Access Control</th><td>강제 접근제어. 시스템이 강제하는 권한 규칙</td></tr><tr><th>Message Authentication Code</th><td>메시지가 위조되지 않았는지 확인하는 값</td></tr></table></div>
+<h2>익힌 경험</h2>
+<p>포트 스캔 실습에서 출발해 "접근은 어떤 길로, 어떤 원리로 이뤄질까"를 묻다가 7계층으로 이어졌다. 처음에는 네트워크의 MAC을 강제 접근제어로 짐작했다.</p>
+<section class="mine"><h2>내 생각</h2><p>HTTP에는 TLS로 상대를 확인하는 단계가 없다. 그래서 공격자가 2계층 같은 아래층에서 길을 조작하면, 아무 검증 없이 공격자를 거쳐 통신하게 될 수 있다.</p></section>
+</main>
+</body>
+</html>

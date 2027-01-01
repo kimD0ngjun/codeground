@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오탐과 미탐</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="index.html">공부 노트 목록</a><h1>오탐과 미탐</h1><p>기준을 조이면 정상이 걸리고, 풀면 공격이 빠져나간다.</p></header>
+<main>
+<section class="demo"><h2>기준을 직접 움직여 보기</h2>
+<label for="cut">10초 안에 두드린 문이 <b id="n"></b>개 이상이면 경고</label>
+<input id="cut" type="range" min="2" max="45" value="20">
+<p class="big" id="sum" aria-live="polite"></p><div id="rows"></div>
+<p>이해를 돕기 위해 지어낸 값이다.</p></section>
+<h2>두 가지 실수는 줄다리기를 한다</h2>
+<p>정상을 공격으로 잘못 보면 오탐, 공격을 놓치면 미탐이다. 기준 하나만 움직여서는 둘을 함께 없애기 어렵다.</p>
+<h2>오탐은 사람을 지치게 한다</h2>
+<p>하루 접속 100만 건 중 0.1%만 잘못 판단해도 가짜 경고가 1,000개다. 그 속에 섞인 진짜 공격은 묻히기 쉽다. 자동으로 차단까지 한다면(IPS) 정상 사용자가 막히므로, 경고만 할 때(IDS)보다 더 신중해야 한다.</p>
+<h2>규칙, AI, 사람이 나눠 맡는다</h2>
+<div class="scroll"><table><tr><th>규칙</th><td>모두에게 같은 기준. 뻔한 공격을 확실하게 잡는다.</td></tr><tr><th>AI</th><td>각자의 평소 모습과 비교. 낯선 행동을 찾지만 역시 틀릴 수 있다.</td></tr><tr><th>사람</th><td>상황을 살펴 최종 판단한다.</td></tr></table></div>
+<h2>익힌 경험</h2>
+<p>짧은 시간에 여러 문을 두드리면 경고하는 탐지기로 실험했다. 빠른 스캔은 바로 걸렸지만, 천천히 두드린 스캔은 빠져나갔다. 살펴보는 시간을 늘리니 느린 스캔도 잡혔다. 공격자가 기준을 짐작하면 그 아래로 움직일 수 있다는 것을 배웠다.</p>
+<section class="mine"><h2>내 생각</h2><p>기준에 못 미치는 것을 기계적으로 모두 공격으로 판단하는 시스템에서는, 보안을 강화하려고 기준을 엄격하게 할수록 정상이라고 생각한 요청까지 거부될 수 있다. 그래서 AI의 판단이 함께 필요하다고 생각했다.</p></section>
+</main>
+<script>{
+const D=[['웹 서핑',3,0],['파일 공유',8,0],['서버 점검',25,0],['느린 스캔',10,1],['조심스런 스캔',16,1],['빠른 스캔',45,1]];
+const cut=document.getElementById('cut');
+const draw=()=>{const c=+cut.value;let fp=0,fn=0;
+document.getElementById('rows').innerHTML=D.map(([name,v,atk])=>{const hit=v>=c,bad=hit!==!!atk;if(bad)atk?fn++:fp++;
+return `<div class="row ${bad?'bad':''}"><span>${name} ${v}</span><div><div class="bar" style="width:${v/45*100}%"></div></div><span>${bad?(atk?'미탐':'오탐'):(atk?'적발':'통과')}</span></div>`}).join('');
+document.getElementById('n').textContent=c;document.getElementById('sum').textContent=`오탐 ${fp}건, 미탐 ${fn}건`};
+cut.oninput=draw;draw();
+}</script>
+</body>
+</html>
